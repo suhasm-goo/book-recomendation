@@ -1,0 +1,116 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="{% block meta_description %}Book Records – A professional library management system for librarians.{% endblock %}" />
+  <title>{% block title %}Book Records{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar" id="main-navbar">
+    <a href="{% url 'home' %}" class="navbar-brand">
+      <span class="brand-icon">📚</span>
+      <span class="brand-text">Book Records</span>
+    </a>
+
+    <!-- Desktop nav -->
+    <div class="nav-center">
+      <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" id="nav-home">
+        <span class="nav-icon">🏠</span> Home
+      </a>
+      <a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" id="nav-profile">
+        <span class="nav-icon">👤</span> Profile
+      </a>
+      <a href="{% url 'manage' %}" class="nav-link {% if request.resolver_match.url_name == 'manage' or request.resolver_match.url_name == 'add_book' or request.resolver_match.url_name == 'edit_book_view' %}active{% endif %}" id="nav-manage">
+        <span class="nav-icon">📖</span> Manage Books
+      </a>
+    </div>
+
+    <div class="nav-right">
+      <span class="nav-user">Hello, <strong>{{ request.user.username }}</strong></span>
+      <a href="{% url 'logout' %}" class="btn-logout" id="btn-logout"
+         onclick="return confirm('Are you sure you want to logout?')">
+        🚪 Logout
+      </a>
+
+      <!-- Hamburger for mobile -->
+      <button class="hamburger" id="hamburger-btn" onclick="toggleMobileMenu()" aria-label="Open menu">☰</button>
+    </div>
+
+    <!-- Mobile menu -->
+    <div class="mobile-menu" id="mobile-menu">
+      <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+        <span class="nav-icon">🏠</span> Home
+      </a>
+      <a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+        <span class="nav-icon">👤</span> Profile
+      </a>
+      <a href="{% url 'manage' %}" class="nav-link {% if request.resolver_match.url_name == 'manage' %}active{% endif %}">
+        <span class="nav-icon">📖</span> Manage Books
+      </a>
+      <a href="{% url 'logout' %}" class="nav-link" style="color: var(--danger);"
+         onclick="return confirm('Are you sure you want to logout?')">
+        <span class="nav-icon">🚪</span> Logout
+      </a>
+    </div>
+  </nav>
+
+  <!-- ═══ CONTENT ═══ -->
+  <div class="page-wrapper">
+    <main class="main-content">
+
+      <!-- Flash messages -->
+      {% if messages %}
+      <ul class="messages" id="flash-messages">
+        {% for message in messages %}
+        <li class="{{ message.tags }}">
+          {% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}❌{% elif message.tags == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+          {{ message }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>© 2026 <strong>Book Records</strong> — Library Management System</span>
+        <span>Built with ❤️ using Django</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ═══ SCRIPTS ═══ -->
+  <script>
+    // Auto-dismiss flash messages after 5 seconds
+    document.addEventListener('DOMContentLoaded', function () {
+      const msgs = document.getElementById('flash-messages');
+      if (msgs) {
+        setTimeout(function () {
+          msgs.style.transition = 'opacity 0.5s ease';
+          msgs.style.opacity = '0';
+          setTimeout(function () { msgs.remove(); }, 500);
+        }, 5000);
+      }
+    });
+
+    // Mobile menu toggle
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('show');
+    }
+  </script>
+  {% block extra_js %}{% endblock %}
+
+</body>
+</html>

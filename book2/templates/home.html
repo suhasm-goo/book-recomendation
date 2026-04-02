@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Book Records{% endblock %}
+{% block meta_description %}Book Records – A professional library management system for librarians to manage books, track inventory, and streamline library operations.{% endblock %}
+
+{% block content %}
+
+  <!-- ═══ HERO BANNER ═══ -->
+  <div class="hero">
+    <div class="hero-tag">Library Management System</div>
+    <h1>Welcome back, <span>{{ request.user.username }}</span> 👋</h1>
+    <p>
+      <strong>Book Records</strong> is your all-in-one library management platform. Effortlessly browse the book
+      catalog, manage inventory, track stock levels, and keep your library organised — all from one
+      clean dashboard.
+    </p>
+    <a href="{% url 'manage' %}" class="btn btn-primary" id="hero-manage-btn">📖 Manage Books →</a>
+  </div>
+
+  <!-- ═══ STATS ═══ -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-icon">📚</span>
+      <div class="stat-value">{{ stats.total_books }}</div>
+      <div class="stat-label">Total Books</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">📦</span>
+      <div class="stat-value">{{ stats.total_stock }}</div>
+      <div class="stat-label">Total Stock</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">⭐</span>
+      <div class="stat-value">{{ stats.avg_rating }}</div>
+      <div class="stat-label">Avg Rating</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">🚫</span>
+      <div class="stat-value">{{ stats.out_of_stock }}</div>
+      <div class="stat-label">Out of Stock</div>
+    </div>
+  </div>
+
+  <!-- ═══ BOOK CATALOG TABLE ═══ -->
+  <div>
+    <div class="section-header">
+      <h2>📋 Recent Books</h2>
+      <a href="{% url 'manage' %}" class="view-all">View all →</a>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Cover</th>
+            <th>Book ID</th>
+            <th>Title</th>
+            <th>Price ($)</th>
+            <th>Rating</th>
+            <th>Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for book in books %}
+          <tr>
+            <td>
+              {% if book.cover %}
+              <img src="{{ book.cover.url }}" alt="{{ book.title }}" class="book-cover" />
+              {% else %}
+              <div class="no-cover">📕</div>
+              {% endif %}
+            </td>
+            <td><span class="badge-id">{{ book.book_id|default:book.id }}</span></td>
+            <td><strong>{{ book.title }}</strong></td>
+            <td>${{ book.price }}</td>
+            <td>
+              <span class="stars">
+                {% for i in "12345" %}{% if forloop.counter <= book.rating %}★{% else %}☆{% endif %}{% endfor %}
+              </span>
+              <small class="text-muted"> {{ book.rating }}/5</small>
+            </td>
+            <td>
+              {% if book.stock == 0 %}
+              <span class="stock-badge stock-zero">Out of Stock</span>
+              {% elif book.stock <= 5 %}
+              <span class="stock-badge stock-low">{{ book.stock }} left</span>
+              {% else %}
+              <span class="stock-badge stock-ok">{{ book.stock }} in stock</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <span class="empty-icon">📭</span>
+                <p>No books yet. <a href="{% url 'add_book' %}">Add your first book →</a></p>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+{% endblock %}

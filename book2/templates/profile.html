@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Profile | Book Records{% endblock %}
+{% block meta_description %}Update your librarian profile — Book Records system.{% endblock %}
+
+{% block content %}
+
+  <div class="page-header">
+    <h1 class="page-title">👤 Librarian Profile</h1>
+    <p class="page-subtitle">Update your account information and preferences.</p>
+  </div>
+
+  <!-- Profile Header Card -->
+  <div class="profile-header">
+    <div class="avatar">{{ request.user.username|make_list|first|upper }}</div>
+    <div class="profile-info">
+      <h2>{{ request.user.username }}</h2>
+      <p>{{ profile.department|default:"No department set" }} · Member since {{ request.user.date_joined|date:"M Y" }}</p>
+    </div>
+  </div>
+
+  <div class="card" style="max-width: 720px;">
+    <form method="POST" action="{% url 'profile' %}" id="profile-form" novalidate>
+      {% csrf_token %}
+
+      <!-- Show form errors -->
+      {% if form.errors %}
+      <div class="messages mb-2">
+        {% for field in form %}
+          {% for error in field.errors %}
+            <li class="error">❌ <strong>{{ field.label }}:</strong> {{ error }}</li>
+          {% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}
+          <li class="error">❌ {{ error }}</li>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Account Info -->
+      <div class="card-section-title">Account Information</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="id_username">Username *</label>
+          <input type="text" class="form-input" id="id_username" name="username"
+                 value="{{ request.user.username }}" placeholder="Enter username" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_email">Email Address</label>
+          <input type="email" class="form-input" id="id_email" name="email"
+                 value="{{ request.user.email }}" placeholder="Enter email" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_full_name">Full Name</label>
+          <input type="text" class="form-input" id="id_full_name" name="full_name"
+                 value="{{ profile.full_name }}" placeholder="Enter full name" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_phone">Phone Number</label>
+          <input type="text" class="form-input" id="id_phone" name="phone_number"
+                 value="{{ profile.phone_number }}" placeholder="e.g. +91-9876543210" />
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="id_department">Department</label>
+          <input type="text" class="form-input" id="id_department" name="department"
+                 value="{{ profile.department }}" placeholder="e.g. Library Services" />
+        </div>
+      </div>
+
+      <hr class="form-divider" />
+
+      <!-- Change Password -->
+      <div class="card-section-title">Change Password <small style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)">(leave blank to keep current)</small></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="id_new_password">New Password</label>
+          <input type="password" class="form-input" id="id_new_password" name="new_password"
+                 placeholder="Min. 8 characters" />
+          <span class="form-hint">Leave blank to keep your current password</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_confirm_password">Confirm New Password</label>
+          <input type="password" class="form-input" id="id_confirm_password" name="confirm_password"
+                 placeholder="Repeat new password" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="btn-save-profile">💾 Save Changes</button>
+    </form>
+  </div>
+
+{% endblock %}

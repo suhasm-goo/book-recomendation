@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Books | Book Records{% endblock %}
+{% block meta_description %}Manage books – Add, edit, or remove books from the Book Records library.{% endblock %}
+
+{% block content %}
+
+  <!-- ═══ TOP BAR ═══ -->
+  <div class="top-bar">
+    <div>
+      <h1 class="page-title">📖 Manage Books</h1>
+      <p class="results-count">{{ total_count }} book{{ total_count|pluralize }} found</p>
+    </div>
+    <a href="{% url 'add_book' %}" class="btn btn-primary" id="btn-add-book">➕ Add Book</a>
+  </div>
+
+  <!-- ═══ SEARCH & FILTERS ═══ -->
+  <form method="get" action="{% url 'manage' %}" id="filter-form">
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" name="q" value="{{ q }}" placeholder="Search by title or book ID..." id="search-input" />
+      </div>
+      <div class="filter-group">
+        <label>Rating:</label>
+        <select name="rating" onchange="this.form.submit()" id="filter-rating">
+          <option value="">All</option>
+          {% for i in "12345" %}
+          <option value="{{ forloop.counter }}" {% if rating_filter == forloop.counter|stringformat:"d" %}selected{% endif %}>
+            {{ forloop.counter }} ★
+          </option>
+          {% endfor %}
+        </select>
+
+        <label>Price:</label>
+        <input type="number" name="price_min" value="{{ price_min }}" placeholder="Min $" step="0.01" min="0" id="filter-price-min" />
+        <span class="text-muted">–</span>
+        <input type="number" name="price_max" value="{{ price_max }}" placeholder="Max $" step="0.01" min="0" id="filter-price-max" />
+
+        <button type="submit" class="btn btn-secondary btn-sm" id="btn-apply-filter">Apply</button>
+        {% if q or rating_filter or price_min or price_max %}
+        <a href="{% url 'manage' %}" class="btn btn-secondary btn-sm" id="btn-clear-filter">✕ Clear</a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+
+  <!-- ═══ BOOK TABLE ═══ -->
+  <div class="table-wrapper">
+    <table id="books-table">
+      <thead>
+        <tr>
+          <th>Cover</th>
+          <th>Book ID</th>
+          <th>Title</th>
+          <th>Price ($)</th>
+          <th>Rating</th>
+          <th>Stock</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for book in page_obj %}
+        <tr>
+          <td>
+            {% if book.cover %}
+            <img src="{{ book.cover.url }}" alt="{{ book.title }}" class="book-cover" />
+            {% else %}
+            <div class="no-cover">📕</div>
+            {% endif %}
+          </td>
+          <td><span class="badge-id">{{ book.book_id|default:book.id }}</span></td>
+          <td><strong>{{ book.title }}</strong></td>
+          <td>${{ book.price }}</td>
+          <td>
+            <span class="stars">
+              {% for i in "12345" %}{% if forloop.counter <= book.rating %}★{% else %}☆{% endif %}{% endfor %}
+            </span>
+            <small class="text-muted"> {{ book.rating }}/5</small>
+          </td>
+          <td>
+            {% if book.stock == 0 %}
+            <span class="stock-badge stock-zero">Out of Stock</span>
+            {% elif book.stock <= 5 %}
+            <span class="stock-badge stock-low">{{ book.stock }} left</span>
+            {% else %}
+            <span class="stock-badge stock-ok">{{ book.stock }} in stock</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="action-buttons">
+              <a href="{% url 'edit_book_view' %}?bookid={{ book.id }}" class="btn-edit" title="Edit">✏️ Edit</a>
+              <button type="button" class="btn-del"
+                      onclick="confirmDelete('{{ book.id }}', '{{ book.title|escapejs }}')"
+                      title="Delete">🗑️ Delete</button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <span class="empty-icon">📭</span>
+              <p>No books found. <a href="{% url 'add_book' %}">Add your first book →</a></p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══ PAGINATION ═══ -->
+  {% if page_obj.has_other_pages %}
+  <div class="pagination" id="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page=1{% if q %}&q={{ q }}{% endif %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}{% if price_min %}&price_min={{ price_min }}{% endif %}{% if price_max %}&price_max={{ price_max }}{% endif %}"
+         title="First">&laquo;</a>
+      <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}{% if price_min %}&price_min={{ price_min }}{% endif %}{% if price_max %}&price_max={{ price_max }}{% endif %}"
+         title="Previous">&lsaquo; Prev</a>
+    {% else %}
+      <span class="disabled">&laquo;</span>
+      <span class="disabled">&lsaquo; Prev</span>
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+      {% if page_obj.number == num %}
+        <span class="current">{{ num }}</span>
+      {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+        <a href="?page={{ num }}{% if q %}&q={{ q }}{% endif %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}{% if price_min %}&price_min={{ price_min }}{% endif %}{% if price_max %}&price_max={{ price_max }}{% endif %}">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}{% if price_min %}&price_min={{ price_min }}{% endif %}{% if price_max %}&price_max={{ price_max }}{% endif %}"
+         title="Next">Next &rsaquo;</a>
+      <a href="?page={{ page_obj.paginator.num_pages }}{% if q %}&q={{ q }}{% endif %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}{% if price_min %}&price_min={{ price_min }}{% endif %}{% if price_max %}&price_max={{ price_max }}{% endif %}"
+         title="Last">&raquo;</a>
+    {% else %}
+      <span class="disabled">Next &rsaquo;</span>
+      <span class="disabled">&raquo;</span>
+    {% endif %}
+  </div>
+  <p class="pagination-info">
+    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+  </p>
+  {% endif %}
+
+  <!-- ═══ DELETE CONFIRMATION MODAL ═══ -->
+  <div class="modal-overlay" id="delete-modal">
+    <div class="modal-box">
+      <span class="modal-icon">⚠️</span>
+      <h3 class="modal-title">Delete Book</h3>
+      <p class="modal-text">
+        Are you sure you want to delete <strong id="delete-book-name"></strong>?
+        This action cannot be undone.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()" id="btn-cancel-delete">Cancel</button>
+        <a href="#" class="btn btn-danger" id="btn-confirm-delete" style="background:var(--danger);color:#fff;border-color:var(--danger);">🗑️ Delete</a>
+      </div>
+    </div>
+  </div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Delete confirmation modal
+  function confirmDelete(bookId, bookTitle) {
+    document.getElementById('delete-book-name').textContent = bookTitle;
+    document.getElementById('btn-confirm-delete').href = '{% url "delete_book" %}?bookid=' + bookId;
+    document.getElementById('delete-modal').classList.add('show');
+  }
+
+  function closeDeleteModal() {
+    document.getElementById('delete-modal').classList.remove('show');
+  }
+
+  // Close modal on overlay click
+  document.getElementById('delete-modal').addEventListener('click', function (e) {
+    if (e.target === this) closeDeleteModal();
+  });
+
+  // Close modal on Escape key
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDeleteModal();
+  });
+</script>
+{% endblock %}

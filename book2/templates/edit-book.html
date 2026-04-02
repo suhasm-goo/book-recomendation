@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Book | Book Records{% endblock %}
+{% block meta_description %}Edit book details — Book Records library management.{% endblock %}
+
+{% block content %}
+
+  <div class="page-header">
+    <h1 class="page-title">✏️ Edit Book</h1>
+    <p class="page-subtitle">Update the details for <strong>{{ book.title }}</strong>.</p>
+  </div>
+
+  <div class="card" style="max-width: 720px;">
+    <form method="POST" action="{% url 'edit_book' %}" enctype="multipart/form-data" id="edit-book-form" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="bid" value="{{ book.id }}" />
+
+      <!-- Show form errors -->
+      {% if form.errors %}
+      <div class="messages mb-2">
+        {% for field in form %}
+          {% for error in field.errors %}
+            <li class="error">❌ <strong>{{ field.label }}:</strong> {{ error }}</li>
+          {% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}
+          <li class="error">❌ {{ error }}</li>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="id_book_id">Book ID</label>
+          <input type="text" class="form-input" id="id_book_id" name="book_id"
+                 value="{{ book.book_id|default:'' }}"
+                 placeholder="e.g. BK-001" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_title">Title *</label>
+          <input type="text" class="form-input" id="id_title" name="title"
+                 value="{{ book.title }}" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_price">Price ($) *</label>
+          <input type="number" class="form-input" id="id_price" name="price"
+                 value="{{ book.price }}" min="0" step="0.01" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_stock">Stock *</label>
+          <input type="number" class="form-input" id="id_stock" name="stock"
+                 value="{{ book.stock }}" min="0" required />
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="id_rating">Rating</label>
+          <select class="form-input" id="id_rating" name="rating">
+            {% for i in "12345" %}
+            <option value="{{ forloop.counter }}" {% if book.rating == forloop.counter %}selected{% endif %}>
+              {{ forloop.counter }} / 5
+              {% if forloop.counter == 1 %} – Poor{% elif forloop.counter == 2 %} – Fair{% elif forloop.counter == 3 %} – Good{% elif forloop.counter == 4 %} – Very Good{% elif forloop.counter == 5 %} – Excellent{% endif %}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        {% if book.cover %}
+        <div class="form-group full">
+          <label class="form-label">Current Cover</label>
+          <img src="{{ book.cover.url }}" alt="Cover" class="cover-preview" />
+        </div>
+        {% endif %}
+
+        <div class="form-group full">
+          <label class="form-label">{% if book.cover %}Replace Cover Image{% else %}Cover Image{% endif %} (optional)</label>
+          <div class="file-upload-wrapper">
+            <input type="file" id="id_cover" name="cover" accept="image/*" />
+            <div class="file-upload-label">
+              <span class="file-icon">🖼️</span>
+              <span class="file-text">
+                <strong>Click to upload</strong> or drag & drop<br />
+                PNG, JPG, WEBP (max 5 MB)
+              </span>
+            </div>
+          </div>
+          <img id="cover-preview" src="" alt="Cover preview" />
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; margin-top: 8px;">
+        <button type="submit" class="btn btn-primary" id="btn-save-edit">💾 Save Changes</button>
+        <a href="{% url 'manage' %}" class="btn btn-secondary">✕ Cancel</a>
+      </div>
+    </form>
+  </div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Live preview when user picks a new cover
+  document.getElementById('id_cover').addEventListener('change', function () {
+    const file = this.files[0];
+    const preview = document.getElementById('cover-preview');
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        alert('File is too large. Maximum size is 5 MB.');
+        this.value = '';
+        preview.style.display = 'none';
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      preview.src = url;
+      preview.style.display = 'block';
+    } else {
+      preview.style.display = 'none';
+    }
+  });
+</script>
+{% endblock %}

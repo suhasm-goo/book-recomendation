@@ -1,0 +1,59 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Login to Book Records — your professional library management system." />
+  <title>Login | Book Records</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-icon">📚</span>
+        <h1>Welcome Back</h1>
+        <p>Sign in to your Book Records account</p>
+      </div>
+
+      {% if messages %}
+      <div class="auth-messages">
+        {% for message in messages %}
+          <p class="{% if message.tags == 'success' %}success-msg{% endif %}">
+            {% if message.tags == 'success' %}✅{% else %}❌{% endif %} {{ message }}
+          </p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <form method="post" class="auth-form" id="login-form" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <input type="text" class="form-input" id="username" name="username"
+                 placeholder="Enter your username" required autofocus />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" class="form-input" id="password" name="password"
+                 placeholder="Enter your password" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btn-login">🔐 Sign In</button>
+      </form>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="{% url 'signup' %}">Create one →</a>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
