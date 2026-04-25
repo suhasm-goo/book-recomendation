@@ -115,6 +115,25 @@ book2/
 4. Push to the branch (`git push origin feature/new-feature`)
 5. Create a Pull Request
 
+## 👤 Author
+
+**Suhas M**
+- GitHub: [suhasm-goo](https://github.com/suhasm-goo)
+- LinkedIn: https://www.linkedin.com/in/suhas-m-508a362bb?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app
+- Email: suhasm1403@gmail.com
+
+---
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE).
+
+---
+## Contibuters are :
+- Rithesh R M
+- Tanish H R
+- Venkatesh M 
+
 ## License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
